@@ -2,10 +2,13 @@ import os
 from google import genai
 from google.genai import errors
 from backend.database import get_recent_history
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+api_key = os.getenv("GEMINI_API_KEY")
+client = genai.Client(api_key=api_key) if api_key else None
 chat_session = None
 
 def init_chat_session():
+    if client is None:
+        return "The AI coach isn’t configured. You can still measure and review your jumps."
     global chat_session
     try:
         # Using gemini-3-flash which has a refreshed free tier pool
@@ -24,6 +27,8 @@ def init_chat_session():
         return "Hey athlete! Welcome to ElevateAI. (API Quota limit reached for today—metrics and tracking remain fully operational!)"
 
 def send_message(msg: str):
+    if client is None:
+        return "The AI coach isn’t configured. You can still measure and review your jumps."
     global chat_session
     try:
         if chat_session is None: 

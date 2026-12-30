@@ -1,0 +1,26 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Run ElevateAI",
+			"type": "shell",
+			"command": "./venv/bin/uvicorn",
+			"options": {
+				"env": {
+					"PYTHONDONTWRITEBYTECODE": "1",
+					"ELEVATE_LOCAL_DATA": "1"
+				}
+			},
+			"args": [
+				"backend.main:app",
+				"--host",
+				"127.0.0.1",
+				"--port",
+				"8000",
+				"--reload"
+			],
+			"isBackground": true,
+			"group": "build"
+		}
+	]
+}

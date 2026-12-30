@@ -1,4 +1,5 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -10,6 +11,7 @@ load_dotenv()  # Loads variables from .env into your environment
 from backend.pose_engine import process_kinematics
 from backend.database import save_result, get_recent_history, get_profile, save_profile
 from backend.chat_engine import init_chat_session, send_message
+from backend.local_data import DATA_DIR
 
 app = FastAPI()
 
@@ -40,8 +42,8 @@ def read_profile():
 
 @app.post("/api/profile")
 def write_profile(prof: dict):
-    # Accepting a raw 'dict' bypasses FastAPI's strict blocking
-    save_profile(prof)
+    if not save_profile(prof):
+        raise HTTPException(status_code=503, detail="Could not save the athlete profile.")
     return {"success": True}
 
 @app.post("/api/analyze_data")
@@ -58,6 +60,7 @@ def analyze_data(data: JumpData):
     
     return {
         "metrics": logged_data,
+        "measurement": analysis["metrics"],
         "curve": analysis["curve"]
     }
 
@@ -73,4 +76,9 @@ def start_chat():
 def chat(req: ChatRequest):
     return {"reply": send_message(req.message)}
 
+@app.get("/data/athlete_results.csv", include_in_schema=False)
+def sample_history():
+    return FileResponse(DATA_DIR / "athlete_results.csv", media_type="text/csv")
+
+app.mount("/introduction", StaticFiles(directory="introduction"), name="introduction")
 app.mount("/", StaticFiles(directory="frontend", html=True), name="frontend")

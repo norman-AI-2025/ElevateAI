@@ -10,7 +10,8 @@ A full-stack biomechanics dashboard that utilizes AI and computer vision to trac
 ## Installation
 1. Clone the repository:
    ```bash
-   git clone [https://github.com/yourusername/athlete-performance-indicator.git](https://github.com/yourusername/athlete-performance-indicator.git)
+   git clone https://github.com/yourusername/athlete-performance-indicator.git
+   ```
 Navigate into the directory and install the required Python dependencies:
 
 Bash
@@ -22,6 +23,9 @@ GEMINI_API_KEY=your_api_key_here
 Usage
 Start the local server using Uvicorn:
 
-Bash
-uvicorn backend.main:app --reload
+```bash
+ELEVATE_LOCAL_DATA=1 ./venv/bin/uvicorn backend.main:app --reload
+```
 Open your browser and navigate to http://localhost:8000 to launch the dashboard and set up your athlete profile.
+
+Local mode saves new jumps in `data/elevate_local.sqlite3` and uses `data/athlete_results.csv` as a labeled preview until you save a jump. Omit `ELEVATE_LOCAL_DATA=1` to use the configured Supabase project. If you preview the frontend with VS Code Live Server, keep FastAPI running on port 8000 to record and save jumps.
